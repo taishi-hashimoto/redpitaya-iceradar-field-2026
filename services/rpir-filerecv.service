@@ -1,0 +1,15 @@
+[Unit]
+Description = RedPitaya Iceradar filerecv
+
+[Service]
+Type = simple
+WorkingDirectory=%h/.rpir/
+ExecStart = rpir-filerecv
+Restart = always
+KillSignal=SIGINT
+TimeoutStopSec=15s
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

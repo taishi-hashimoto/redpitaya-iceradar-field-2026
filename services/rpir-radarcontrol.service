@@ -1,0 +1,14 @@
+[Unit]
+Description = RedPitaya Iceradar radarcontrol
+
+[Service]
+Environment="LD_LIBRARY_PATH=/opt/redpitaya/lib:$LD_LIBRARY_PATH"
+ExecStart = rpir-radarcontrol --server
+Restart = always
+Type = simple
+User = root
+Group = root
+KillSignal=SIGINT
+
+[Install]
+WantedBy = multi-user.target

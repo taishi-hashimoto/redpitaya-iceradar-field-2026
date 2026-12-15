@@ -1,0 +1,15 @@
+[Unit]
+Description = RedPitaya Iceradar signalprocessor
+Requires = rpir-gnss.service
+
+[Service]
+Environment="LD_LIBRARY_PATH=/opt/redpitaya/lib:$LD_LIBRARY_PATH"
+ExecStart = rpir-signalprocessor
+Restart = always
+Type = simple
+User = root
+Group = root
+KillSignal=SIGINT
+
+[Install]
+WantedBy = multi-user.target

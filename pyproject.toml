@@ -1,0 +1,53 @@
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "rpir"
+version = "2.2.3"
+license = "MIT"
+description = "RedPitaya Ice Radar"
+authors = ["Taishi Hashimoto <hashimoto.taishi@nipr.ac.jp>"]
+packages = [
+    { include = "rpir", from = "src-python" }
+]
+include = [
+    "bin/apicontrol",
+    "bin/ringbuffer",
+    "bin/trxringbuffer",
+    "bin/signalprocessor"
+]
+
+[tool.poetry.dependencies]
+python = "^3.8"
+requests = "*"
+numpy = "*"
+scipy = "*"
+pandas = "*"
+matplotlib = "*"
+PyYAML = "*"
+pyzmq = "*"
+falcon = "*"
+falcon_multipart = "*"
+ping3 = "*"
+gpsdclient = "*"
+
+[tool.poetry.scripts]
+"rpir-gnss" = "rpir.scripts.gnss:main"
+"rpir-filewriter" = "rpir.scripts.filewriter:main"
+"rpir-gnss-dummy" = "rpir.scripts.dummygnss:main"
+"rpir-ringbuffer-dummy" = "rpir.scripts.dummyringbuffer:main"
+"rpir-ringbuffer" = "rpir.scripts.ringbuffer:main"
+"rpir-trxringbuffer" = "rpir.scripts.trxringbuffer:main"
+"rpir-signalprocessor" = "rpir.scripts.signalprocessor:main"
+"rpir-filerecv" = "rpir.scripts.filerecv:main"
+"rpir-radarcontrol" = "rpir.scripts.radarcontrol:main"
+"rpir-apicontrol" = "rpir.scripts.apicontrol:main"
+"rpir-led" = "rpir.led:main"
+"rpir-ascope" = "rpir.scripts.ascope:main"
+"rpir-find" = "rpir.gethostip:find_rp"
+"rpir-connect" = "rpir.gethostip:connect"
+"rpir-logview" = "rpir.gethostip:logview"
+"rpir-quicklook" = "rpir.scripts.quicklook:main"
+"rpir-localql" = "rpir.scripts.localquicklook:main"
+"rpir-generate-waveform" = "rpir.radarcontrol.waveform:main"

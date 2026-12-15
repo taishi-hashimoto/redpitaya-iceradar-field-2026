@@ -1,0 +1,147 @@
+# API control
+apicontrol:
+  mq: ipc:///tmp/rpir-api
+# Radar controller settings.
+radarcontrol:
+  # Target hosts to try.
+  # If multiple RedPitaya SDRs were found, the first one will be used.
+  # A board is normally reachable as redpitaya.local or as rp-xxxxxx.local,
+  # where xxxxxx comes from its MAC address. Add the hostname or IP address
+  # of each board you want to control.
+  hosts:
+    - redpitaya.local
+  # Command message queue.
+  port:
+    api: 8000
+    file: 5184
+  quicklook:
+    duration:
+      minutes: 10
+    resolution:
+      seconds: 5
+    average: 3
+  filewriter:
+    write: no
+    # Directory on the controller computer where recorded data is saved.
+    directory: ~/rpir-data/
+# LED settings.
+# There are eight LEDs 0-7 at the front panel.
+led:
+  # ZeroMQ queue name for LED control.
+  mq: ipc:///tmp/rpir-led
+  # LED numbers assigned at each component.
+  radarcontrol:
+    status: 0
+    erorr: 0
+  apicontrol:
+    status: 1
+    error: 1
+  gnss:
+    status: 2
+    error: 3
+  ringbuffer:
+    status: 4
+    error: 5
+  signalprocessor:
+    status: 6
+    error: 6
+  filewriter:
+    status: 7
+    error: 7
+
+gnss:
+  #device: /dev/ttyUSB0
+  device: /dev/ttyACM0
+  baudrate: 19200
+  timeout: 10
+  mq: ipc:///tmp/rpir-gnss
+waveform:
+  # Path for generated waveform file.
+  path:
+    trigger: /tmp/rpir-waveform-ch1.bin
+    pulse: /tmp/rpir-waveform-ch2.bin
+  # Carrier center frequency in Hz.
+  carrier_frequency: 7e6
+  # NOTE: the number of samples of the final waveform data must be smaller than
+  # DAC_BUFFER_SIZE = 16 * 1024.
+  sampling_rate: 100e6
+  code:
+    # Code symbols, determins the length of the waveform.
+    # min. range (m) ~ baud_length _len(symbols)_ 150 (m)
+    symbols:
+      - 1
+      # - 11  # 2 full waves (2-bit barker), min. range = 42 m
+      # - 110  # 3-bit barker, min. range = 65 m
+      # - 1110  # 4-bit barker, min. range = 86 m
+      # - 11101  # 5-bit barker, min. range = 108 m
+      # - 1110010  # 7-bit barker, min. range = 150 m
+      # - 11100010010  # 11-bit barker, min. range = 236 m
+      # - 1111100110101  # 13-bit barker, min. range = 279 m
+    # Symbol size in seconds.
+    # Special variable `carrier_frequency` is set above.
+    baud_length: 1 / carrier_frequency
+  amplitude:
+    trigger: 1
+    pulse: 1
+  filter:
+    bypass: no
+    cutoff_frequency: 5e6
+    transition_width: 10e6
+    suppression_dB: 60
+ringbuffer:
+  # base_rate depends on the model: 125e6 for 125-14, 250e6 for 250-12.
+  # sampling_rate = base_rate / decimation
+  decimation: 1
+  # The number of samples.
+  # - delta_t: 8ns for 125MSPS, 4ns for 250MSPS, per sample.
+  # - distance: nsamples * delta_t[us] * 168.5 / 2 [m/us]
+  #
+  # | duration (us) | distance (m) | 125MSPS | 250MSPS |
+  # |--------------:|-------------:|--------:|--------:|
+  # |             1 |        84.25 |     125 |     250 |
+  # |             2 |       168.5  |     250 |     500 |
+  # |             3 |       252.75 |     375 |     750 |
+  # |             4 |       337.0  |     500 |    1000 |
+  # |             5 |       421.25 |     625 |    1250 |
+  # |            10 |       842.5  |    1250 |    2500 |
+  # 
+  # Maximum: 16 * 1024 = 16384 (ADC_BUFFER_SIZE)
+  nsamples: 500
+  trigger:
+    level: 0.1
+  # ZeroMQ queue name for ringbuffer -> signalprocessor.
+  mq: ipc:///tmp/rpir-rbsp
+  # The number of blocks in the ringbuffer.
+  nblocks: 10
+  # Ringbuffer file names under /dev/shm/
+  ch1:
+    file: ch1
+  ch2:
+    file: ch2
+  # Remove ringbuffer files on exit?
+  remove_on_exit: no
+signalprocessor:
+  # ZeroMQ queue name for signalprocessor -> filewriter/radarcontrol
+  mq: ipc:///tmp/rpir-spfw
+  # The number of pulse-to-pulse integration.
+  nave: 200
+# Local file writing on redpitaya.
+filewriter:
+  directory: ~/rpir-data/
+  mq: tcp://*:5184
+  ack_mq: tcp://*:5185
+  database: ~/.rpir/raw.sqlite3
+  resend_batch: 1
+  retention:
+    days: 3
+filerecv:
+  database: ~/.rpir/data.sqlite3
+  protocol: tcp
+  raw_port: 5184
+  ack_port: 5185
+  # ZeroMQ queue name for filerecv -> radarcontrol (only for quicklook)
+  mq: ipc:///tmp/rpir-file
+  interval:
+    seconds: 1
+  expand_interval:
+    seconds: 2

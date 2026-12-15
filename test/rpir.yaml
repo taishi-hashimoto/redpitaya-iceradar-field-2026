@@ -1,0 +1,58 @@
+redpitaya:
+  # Sampling rate is fixed to 250MSPS.
+  decimation: 1
+  trigger:
+    level: 0.5
+
+# LED settings.
+# There are eight LEDs 0-7 at the front panel.
+led:
+  # ZeroMQ queue name for LED control.
+  mq: ipc://rpir-led
+  # LED numbers assigned at each component.
+  gnss:
+    status: 0
+    error: 1
+  ringbuffer:
+    status: 2
+    error: 3
+  signalprocessor:
+    status: 4
+    error: 5
+
+gnss:
+  device: /dev/ttyUSB0
+  baudrate: 9600
+  timeout: 10
+  mq: ipc://rpir-gnss
+
+ringbuffer:
+  # ZeroMQ queue name for ringbuffer -> signalprocessor.
+  mq: ipc://rpir-rbsp
+  # Maximum range in m.
+  # 5000 m would be enough for ice sheet observation.
+  # NOTE: Hard limit is 9823 m due to internal FPGA's buffer size.
+  # range_max: 9823
+  range_max: 5000
+  # The number of blocks in the ringbuffer.
+  nblocks: 10
+  # Ringbuffer file names under /dev/shm/
+  ch1:
+    file: ch1
+  ch2:
+    file: ch2
+  # Remove ringbuffer files on exit?
+  remove_on_exit: no
+
+signalprocessor:
+  # ZeroMQ queue name for signalprocessor -> filewriter
+  mq: tcp://*:5184
+  # The number of pulse-to-pulse integration.
+  nave: 100
+
+filewriter:
+  # Replace CONTROLLER_IP with the address of the receiving computer.
+  mq: tcp://CONTROLLER_IP:5184
+  quicklook: yes
+  write: no
+  directory: /tmp/rpir-filewriter/

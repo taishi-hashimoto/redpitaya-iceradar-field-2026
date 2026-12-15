@@ -1,0 +1,13 @@
+[Unit]
+Description = RedPitaya Iceradar filewriter
+
+[Service]
+ExecStart = rpir-filewriter
+Restart = always
+Type = simple
+User = root
+Group = root
+KillSignal=SIGINT
+
+[Install]
+WantedBy = multi-user.target
